@@ -5,21 +5,14 @@
  */
 
 import { existsSync, mkdirSync, rmSync } from "fs";
-import { dirname, join } from "path";
+import { tmpdir, userInfo } from "os";
+import { join } from "path";
 
 import { app } from "electron";
 
 import { CommandLine } from "./cli";
 
-const pawtopDir = dirname(process.execPath);
-
-export const PORTABLE =
-    process.platform === "win32" &&
-    !process.execPath.toLowerCase().endsWith("electron.exe") &&
-    !existsSync(join(pawtopDir, "Uninstall Pawtop.exe"));
-
-export const DATA_DIR =
-    process.env.EQUICORD_USER_DATA_DIR || (PORTABLE ? join(pawtopDir, "Data") : join(app.getPath("userData")));
+export const DATA_DIR = process.env.EQUICORD_USER_DATA_DIR || app.getPath("userData");
 
 // Written by "Reset Pawtop". Our data is deleted here on the next start, before anything uses it
 export const RESET_MARKER_FILE = join(DATA_DIR, ".reset-pending");
@@ -73,6 +66,19 @@ export const enum MessageBoxChoice {
 }
 
 export const IS_FLATPAK = process.env.FLATPAK_ID !== undefined;
-export const isWayland =
-    process.platform === "linux" && (process.env.XDG_SESSION_TYPE === "wayland" || !!process.env.WAYLAND_DISPLAY);
 export const isLinux = process.platform === "linux";
+
+export const IS_WAYLAND =
+    process.platform === "linux" && (process.env.XDG_SESSION_TYPE === "wayland" || !!process.env.WAYLAND_DISPLAY);
+
+function getSocketPath() {
+    if (process.platform === "win32") return `\\\\.\\pipe\\pawtop-${userInfo().username}`;
+
+    const { XDG_RUNTIME_DIR, FLATPAK_ID } = process.env;
+    if (!XDG_RUNTIME_DIR) return join(tmpdir(), `pawtop-${userInfo().uid}.sock`);
+
+    // Only $XDG_RUNTIME_DIR/app/$FLATPAK_ID is shared with the host
+    return FLATPAK_ID ? join(XDG_RUNTIME_DIR, "app", FLATPAK_ID, "pawtop.sock") : join(XDG_RUNTIME_DIR, "pawtop.sock");
+}
+
+export const SOCKET_PATH = getSocketPath();

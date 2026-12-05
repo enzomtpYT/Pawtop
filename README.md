@@ -14,16 +14,13 @@ You can join our [discord server](https://discord.gg/w9jVtzNx4c) for commits, ch
 - Much more lightweight and faster than the official Discord app
 - Linux Screenshare with sound & wayland
 - Much better privacy, since Discord has no access to your system
+- Global keybinds, including push to talk (see [Global Keybinds](#global-keybinds))
 
 **Extra included changes**
 
 - Tray Customization with voice detection and notification badges
 - Command-line flags to toggle microphone and deafen status (Linux)
 - Custom Arguments from [this PR](https://github.com/Equicord/Equibop/pull/46)
-
-**Not fully Supported**:
-
-- Global Keybinds (Windows/macOS - use command-line flags on Linux instead)
 
 ## Equibop Arguments
 
@@ -55,6 +52,31 @@ Check the [Releases](https://github.com/enzomtpYT/Pawtop/releases) page
 ### Linux
 
 [![Pawtop](https://img.shields.io/badge/AVAILABLE_ON_THE_AUR-333232?style=for-the-badge&logo=arch-linux&logoColor=0F94D2&labelColor=%23171717)](https://aur.archlinux.org/packages?O=0&K=pawtop)
+
+## Global Keybinds
+
+Configure them in the Pawtop settings, or from Discord's Keybinds and Voice & Video settings.
+
+- **Windows, Linux (X11)**: Bind any keys or mouse buttons in the Pawtop keybind settings
+- **macOS**: Same as above, but Pawtop needs the Accessibility permission
+- **Linux (Wayland)**: Wayland doesn't let apps listen to global input. Enable global shortcuts in the Pawtop keybind settings and assign them in your system settings. This requires a desktop that supports the GlobalShortcuts portal, like GNOME or KDE
+
+You can also trigger actions from other programs, for example your compositor's keybinds:
+
+```sh
+pawtop --run-shortcut toggleMute
+# Append :down or :up to only press or release, e.g. for push to talk
+pawtop --run-shortcut pushToTalk:down
+pawtop --run-shortcut pushToTalk:up
+```
+
+For lower latency, send the same commands as lines to the socket at `$XDG_RUNTIME_DIR/pawtop.sock`:
+
+```sh
+echo "run-shortcut pushToTalk:down" | socat - UNIX-CONNECT:$XDG_RUNTIME_DIR/pawtop.sock
+```
+
+Run `pawtop --help` to see all actions.
 
 ## Building from Source
 
